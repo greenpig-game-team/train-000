@@ -48,7 +48,7 @@ MonoBehaviour:
   m_LightType: 3
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
-  m_Color: {r: 1, g: 0.95, b: 0.8, a: 1}
+  m_Color: {r: 0.75, g: 0.3, b: 1, a: 1}
   m_Intensity: 0.6
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
@@ -315,7 +315,9 @@ MonoBehaviour:
   player: {fileID: 2758974412103342143}
   beam: {fileID: 1188688245034358110}
   range: 7
-  coneAngle: 50
-  innerAngle: 25
-  intensity: 0.6
+  coneAngle: 80
+  innerAngle: 50
+  intensity: 1.5
+  beamVisibility: 0.12
+  beamColor: {r: 0.75, g: 0.3, b: 1, a: 1}
   handOffset: {x: 0.25, y: 1.1}
