@@ -19,6 +19,12 @@ namespace GreenPig.World
         public override bool CanApplyTo(TrainCar car) =>
             base.CanApplyTo(car) && car.AdBoards != null && car.AdBoards.Length > 0;
 
+        public override bool TryGetFocusPoint(out Vector3 point)
+        {
+            point = target != null ? target.transform.position : default;
+            return target != null;
+        }
+
         protected override void OnActivate(TrainCar car)
         {
             target = car.AdBoards[Random.Range(0, car.AdBoards.Length)];

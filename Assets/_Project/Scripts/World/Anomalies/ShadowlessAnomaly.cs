@@ -16,6 +16,12 @@ namespace GreenPig.World
 
         public override bool CanApplyTo(TrainCar car) => base.CanApplyTo(car) && Collect(car) > 0;
 
+        public override bool TryGetFocusPoint(out Vector3 point)
+        {
+            point = target != null ? target.transform.position : default;
+            return target != null;
+        }
+
         protected override void OnActivate(TrainCar car)
         {
             int n = Collect(car);

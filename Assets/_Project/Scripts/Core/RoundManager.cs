@@ -29,8 +29,13 @@ namespace GreenPig.Core
         [Tooltip("이상현상 후보들 (씬의 Anomalies 오브젝트). 비우면 씬에서 자동 수집")]
         [SerializeField] List<AnomalyBase> anomalies = new();
 
+        [Tooltip("'이상현상을 봤다' 판정에 쓰는 카메라. 비우면 Camera.main")]
+        [SerializeField] Camera viewCamera;
+
         [Header("판정 여유 (units)")]
-        [Tooltip("target 칸에 이만큼 들어가야 '이상현상을 봤다'로 인정")]
+        [Tooltip("이상현상 위치가 화면 가장자리에서 이만큼 안쪽에 들어와야 '봤다'로 인정")]
+        [SerializeField] float viewInset = 0.5f;
+        [Tooltip("이상현상 위치를 모를 때만 사용: target 칸에 이만큼 들어가야 '봤다'로 인정")]
         [SerializeField] float seeMargin = 1.5f;
         [Tooltip("다음 칸으로 이만큼 넘어가야 '지나쳤다'로 판정 (경계에서 실수로 한 발 넘어간 건 봐줌)")]
         [SerializeField] float passMargin = 1.0f;
@@ -46,7 +51,7 @@ namespace GreenPig.Core
 
         bool running, resetting, pendingPenalty;
         bool leftCar0;      // 이번 회차에 1번 칸 이상으로 나갔는지 (출발 직후 앞문에 닿는 건 무시)
-        bool seenTarget;    // 이번 회차에 target 칸 안까지 들어갔는지
+        bool seenTarget;    // 이번 회차에 target 칸의 이상현상이 화면에 보였는지
         int target;         // 이상현상이 켜진 칸 번호. n+1이면 전부 찾음
         AnomalyBase active;
 
@@ -61,6 +66,7 @@ namespace GreenPig.Core
             if (sanity == null) sanity = FindAnyObjectByType<SanitySystem>();
             if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (anomalies.Count == 0) anomalies.AddRange(FindObjectsByType<AnomalyBase>(FindObjectsSortMode.None));
+            if (viewCamera == null) viewCamera = Camera.main;
         }
 
         void OnEnable() => TrainEndTrigger.Reached += OnDoorReached;
@@ -80,7 +86,12 @@ namespace GreenPig.Core
                 pool.Add(a);
                 useCount[a] = 0;
             }
-            if (pool.Count == 0) Debug.LogWarning("[Round] 사용할 이상현상이 없음 (Anomalies 오브젝트 / StageConfig.anomalyIds 확인)");
+            if (pool.Count == 0)
+            {
+                // 그대로 진행하면 모든 칸을 건너뛰어 바로 클리어되므로 순회를 시작하지 않음
+                Debug.LogError("[Round] 사용할 이상현상이 없어 순회를 시작하지 않음 (Anomalies 오브젝트 / StageConfig.anomalyIds 오타 확인)");
+                return;
+            }
 
             FoundCount = 0;
             target = 1;
@@ -118,7 +129,7 @@ namespace GreenPig.Core
 
             if (AllFound) return;
 
-            if (x > train.CarStartX(target) + seeMargin) seenTarget = true;
+            if (!seenTarget && SeesTarget(x)) seenTarget = true;
 
             // 이상현상이 있는 칸을 그대로 지나침
             if (x > train.CarStartX(target + 1) + passMargin)
@@ -131,7 +142,8 @@ namespace GreenPig.Core
 
             if (side == TrainEndTrigger.Side.Return)
             {
-                if (!leftCar0) return; // 출발 직후 앞문에 닿은 건 판정 안 함
+                // 출발 직후 앞문에 닿은 건 판정 안 함 (0번 칸 끝에서 1번 칸 이상현상을 보고 돌아온 경우는 판정)
+                if (!leftCar0 && !seenTarget) return;
 
                 if (!AllFound && seenTarget) Correct();
                 else Wrong(AllFound ? "이상현상을 다 찾았는데 뒤로 돌아감" : "이상현상이 없는데 뒤로 돌아감", sendBack: false);
@@ -183,6 +195,24 @@ namespace GreenPig.Core
             // 틀린 이상현상은 같은 칸에 그대로 다시 등장 (active 유지)
 
             if (sendBack) SendBackToCar0();
+        }
+
+        /// <summary>
+        /// 이상현상이 실제로 화면에 보였는지. 칸에 들어간 거리로 판단하면 이전 칸에서 이미 보고
+        /// 돌아온 경우를 오답 처리하게 되므로, 이상현상 위치가 카메라 화면 안에 들어왔는지로 판단.
+        /// 위치를 알 수 없는 이상현상만 기존 방식(target 칸에 seeMargin만큼 진입)을 사용.
+        /// </summary>
+        bool SeesTarget(float playerX)
+        {
+            if (active != null && viewCamera != null && viewCamera.orthographic
+                && active.TryGetFocusPoint(out var point))
+            {
+                float halfWidth = viewCamera.orthographicSize * viewCamera.aspect;
+                float camX = viewCamera.transform.position.x;
+                return point.x > camX - halfWidth + viewInset
+                    && point.x < camX + halfWidth - viewInset;
+            }
+            return playerX > train.CarStartX(target) + seeMargin;
         }
 
         void ResetRun()

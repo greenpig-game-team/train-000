@@ -35,6 +35,16 @@ namespace GreenPig.World
             ActiveCar = null;
         }
 
+        /// <summary>
+        /// 플레이어가 봐야 하는 위치 (바뀐 광고판, 그림자가 없어진 승객 등).
+        /// RoundManager가 이 위치가 화면에 들어왔는지로 '봤다'를 판정. 위치가 없으면 false.
+        /// </summary>
+        public virtual bool TryGetFocusPoint(out Vector3 point)
+        {
+            point = default;
+            return false;
+        }
+
         protected abstract void OnActivate(TrainCar car);
         protected abstract void OnDeactivate(TrainCar car);
 
