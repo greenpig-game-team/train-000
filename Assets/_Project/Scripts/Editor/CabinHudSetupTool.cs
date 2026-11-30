@@ -18,7 +18,7 @@ namespace GreenPig.EditorTools
     /// </summary>
     public static class CabinHudSetupTool
     {
-        const string TutorialScene = "Assets/_Project/Stage1_Tutorial.unity";
+        const string TutorialScene = "Assets/_Project/Scenes/Stage1_Tutorial.unity";
         const string CabinScene = "Assets/_Project/Scenes/Cabin.unity";
         const string HudPrefabPath = "Assets/_Project/Prefabs/UI/HUD.prefab";
         const string HudName = "HUD";
