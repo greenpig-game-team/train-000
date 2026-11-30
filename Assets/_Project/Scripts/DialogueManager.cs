@@ -7,16 +7,31 @@ public class DialogueManager : MonoBehaviour
 {
     private bool isOpeningDialogue = false;
     public OpeningManager openingManager;
+    private System.Action onDialogueFinished;
     public TextMeshProUGUI dialogueText;
     public TextMeshProUGUI speakerName;
     public GameObject dialoguePanel;
 
     public GameObject portraitImage;
+
+    public GameObject portraitBackground;
+
+    [Header("주인공 이미지")]
+    public GameObject protagonistImage;
+
+
     public GameObject choiceButton1;
     public GameObject choiceButton2;
 
 
     public float typingSpeed = 0.05f;
+
+
+    [Header("대사 글씨 색상")]
+    public Color protagonistColor = new Color32(100, 180, 255, 255);
+    public Color passengerColor = Color.white;
+    public Color narratorColor = Color.white;
+
 
     private Coroutine typingCoroutine;
     private DialogueLine[] currentDialogue;
@@ -61,8 +76,6 @@ public class DialogueManager : MonoBehaviour
         });
     }
 
-
-    
 
     public void StartOpening()
     {
@@ -126,29 +139,62 @@ public class DialogueManager : MonoBehaviour
     }
 
 
-
-    public void StartDialogue(DialogueLine[] lines)
+    public void StartDialogue(
+        DialogueLine[] lines,
+        System.Action onFinished = null)
     {
         if (lines == null || lines.Length == 0)
             return;
 
-        // 대화가 시작되면 UI 표시
+        onDialogueFinished = onFinished;
+
         dialoguePanel.SetActive(true);
 
         currentDialogue = lines;
         currentIndex = 0;
 
         ShowCurrentLine();
-    }
+}
+
 
 
     private void ShowCurrentLine()
     {
-        DialogueLine line = currentDialogue[currentIndex];
+        var line = currentDialogue[currentIndex];
 
-        speakerName.text = line.speaker;
+        bool hasSpeaker = !string.IsNullOrWhiteSpace(line.speaker);
+
+        speakerName.gameObject.SetActive(hasSpeaker);
+        speakerName.text = hasSpeaker ? line.speaker : "";
+
+
+        if (line.speaker == "주인공")
+        {
+            dialogueText.color = protagonistColor;
+            speakerName.color = protagonistColor;
+        }
+        else if (line.speaker == "승객")
+        {
+            dialogueText.color = passengerColor;
+            speakerName.color = passengerColor;
+        }
+        else
+        {
+            dialogueText.color = narratorColor;
+            speakerName.color = narratorColor;
+        }
+
+        // 주인공이 말할 때만 주인공 이미지 표시
+        if (protagonistImage != null)
+        {
+            protagonistImage.SetActive(line.speaker == "주인공");
+        }
+
         StartTyping(line.sentence);
     }
+
+
+
 
     private void StartTyping(string sentence)
     {
@@ -220,10 +266,15 @@ private void EndDialogue()
         currentDialogue = null;
         currentIndex = 0;
 
+
+        if (protagonistImage != null)
+        {
+            protagonistImage.SetActive(false);
+        }
+
         dialoguePanel.SetActive(false);
 
         Debug.Log("대화 종료");
-
 
         Debug.Log("오프닝 여부: " + isOpeningDialogue);
         Debug.Log("OpeningManager 연결 여부: " + (openingManager != null));
@@ -236,6 +287,10 @@ private void EndDialogue()
 
         isOpeningDialogue = false;
 
+        System.Action callback = onDialogueFinished;
+        onDialogueFinished = null;
+
+        callback?.Invoke();
     }
 
 

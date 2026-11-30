@@ -27,7 +27,7 @@ namespace GreenPig.Core
         [SerializeField] FlashlightController flashlight;
 
         [Header("개발용")]
-        [Tooltip("아진 파트 검표 미니게임이 붙기 전까지 켜두면 바로 순회 시작. 붙으면 끄기 (TicketingFinished 이벤트로 순회 시작)")]
+        [Tooltip("켜면 이 씬에서는 검표 없이 바로 순회 시작. 스테이지 1처럼 검표를 앞 씬(Stage1_Tutorial)에서 하는 경우 켜두면 그 검표 결과의 정신력을 이어받음. 이 씬에서 검표하면 끄기 (TicketingFinished 이벤트로 순회 시작)")]
         [SerializeField] bool skipTicketing = true;
         [Tooltip("에디터/개발 빌드에서 F2 = 검표 건너뛰기, R = (게임오버 시) 스테이지 재시작")]
         [SerializeField] bool devKeys = true;
@@ -74,7 +74,8 @@ namespace GreenPig.Core
             if (train != null) train.Build(Stage.anomalyCount);
             if (round != null) round.TeleportToSpawn();
             if (flashlight != null) flashlight.SetAvailable(Stage.flashlightEnabled);
-            if (sanity != null) sanity.ResetForStage(Stage.ticketCount);
+            // 이 씬에서 검표를 하지 않으면(skipTicketing) 앞 씬에서 끝낸 검표의 정신력을 이어받음
+            if (sanity != null) sanity.ResetForStage(Stage.ticketCount, Stage.stageNumber, continueFromTicketing: skipTicketing);
 
             GameEvents.RaiseStageStarted(Stage.stageNumber, Stage.anomalyCount, Stage.flashlightEnabled);
 
