@@ -4841,6 +4841,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1542387614}
   m_CullTransparentMesh: 1
+--- !u!1 &1543305192
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1543305194}
+  - component: {fileID: 1543305193}
+  m_Layer: 0
+  m_Name: SanitySystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1543305193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543305192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30430abf463246398a01466ad9ec2682, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GreenPig.Core.SanitySystem
+  config: {fileID: 11400000, guid: 57d5251391ebc474db4f38ca3fd232fa, type: 2}
+--- !u!4 &1543305194
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543305192}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 222.09196, y: 94.06248, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1688630225
 GameObject:
   m_ObjectHideFlags: 0
@@ -5601,9 +5646,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e01904dc2048c45cdba981eeb781feb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SanityManager
-  maxSanity: 10
-  currentSanity: 10
-  sanityLabel: {fileID: 0}
   sanitySegments:
   - {fileID: 378945908}
   - {fileID: 1849704113}
@@ -6263,6 +6305,7 @@ MonoBehaviour:
   ticketPhoneText: {fileID: 453740301}
   ticketSpecialNoteText: {fileID: 1301554218}
   sanityManager: {fileID: 1833467365}
+  sanitySystem: {fileID: 1543305193}
   dialogueManager: {fileID: 853325951}
   passengerDatabase: {fileID: 1881180655}
   stage1Manager: {fileID: 1370814664}
@@ -6701,3 +6744,4 @@ SceneRoots:
   - {fileID: 1929799803}
   - {fileID: 1881180656}
   - {fileID: 843994939}
+  - {fileID: 1543305194}

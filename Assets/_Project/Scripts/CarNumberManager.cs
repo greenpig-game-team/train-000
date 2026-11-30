@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.UI;
+using GreenPig.Shared;
 
 public class CarNumberManager : MonoBehaviour
 {
@@ -8,24 +9,36 @@ public class CarNumberManager : MonoBehaviour
     public Image carNumberImage;
 
     [Header("칸별 이미지")]
-    public Sprite car1Sprite;
-    public Sprite car2Sprite;
-    public Sprite car3Sprite;
+    public Sprite car0Sprite;
+    public Sprite car5Sprite;
+    public Sprite car6Sprite;
+    public Sprite car7Sprite;
+    public Sprite car8Sprite;
 
     [Header("현재 객차 번호")]
-    [Range(1, 3)]
-    public int currentCarNumber = 1;
+    public int currentCarNumber = 0;
 
-    private void Start()
+    private void OnEnable()
     {
+        GameEvents.CarEntered += OnCarEntered;
         UpdateCarNumberUI();
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.CarEntered -= OnCarEntered;
+    }
+
+    private void OnCarEntered(int carIndex, int lastIndex)
+    {
+        SetCarNumber(carIndex);
     }
 
     public void SetCarNumber(int carNumber)
     {
-        if (carNumber < 1 || carNumber > 3)
+        if (carNumber != 0 && (carNumber < 5 || carNumber > 8))
         {
-            Debug.LogWarning("객차 번호는 1~3만 가능합니다.");
+            Debug.LogWarning($"지원하지 않는 객차 번호: {carNumber}");
             return;
         }
 
@@ -45,20 +58,13 @@ public class CarNumberManager : MonoBehaviour
 
         switch (currentCarNumber)
         {
-            case 1:
-                selectedSprite = car1Sprite;
-                break;
-
-            case 2:
-                selectedSprite = car2Sprite;
-                break;
-
-            case 3:
-                selectedSprite = car3Sprite;
-                break;
+            case 0: selectedSprite = car0Sprite; break;
+            case 5: selectedSprite = car5Sprite; break;
+            case 6: selectedSprite = car6Sprite; break;
+            case 7: selectedSprite = car7Sprite; break;
+            case 8: selectedSprite = car8Sprite; break;
         }
 
-        // 이미지가 아직 없는 칸은 기존 이미지를 유지
         if (selectedSprite != null)
         {
             carNumberImage.sprite = selectedSprite;
@@ -66,7 +72,7 @@ public class CarNumberManager : MonoBehaviour
         else
         {
             Debug.LogWarning(
-                currentCarNumber + "번 칸 이미지가 아직 등록되지 않았습니다."
+                $"{currentCarNumber}번 칸 이미지가 아직 등록되지 않았습니다."
             );
         }
     }

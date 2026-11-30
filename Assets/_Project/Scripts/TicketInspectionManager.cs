@@ -2,6 +2,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using GreenPig.Shared;
+using GreenPig.Core;
 
 public class TicketInspectionManager : MonoBehaviour
 {
@@ -16,6 +18,7 @@ public class TicketInspectionManager : MonoBehaviour
 
 
     public SanityManager sanityManager;
+    public SanitySystem sanitySystem;
     public DialogueManager dialogueManager;
     public PassengerDatabase passengerDatabase;
     public Stage1Manager stage1Manager;
@@ -38,6 +41,12 @@ public class TicketInspectionManager : MonoBehaviour
 
     public void StartInspection()
     {
+        if (stage1Manager != null && sanitySystem != null)
+        {
+            sanitySystem.ResetForStage(3);
+        }
+
+
         if (passengerDatabase == null)
         {
             Debug.LogError("PassengerDatabase가 연결되지 않았습니다!");
@@ -101,6 +110,26 @@ public class TicketInspectionManager : MonoBehaviour
         ShowCurrentPassenger();
     }
 
+
+    private void OnEnable()
+    {
+        GameEvents.StageStarted += OnStageStarted;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.StageStarted -= OnStageStarted;
+    }
+
+    private void OnStageStarted(int stageNumber, int carCount, bool flashlightEnabled)
+    {
+        // Cabin에서는 매 스테이지 시작할 때 검표 진행
+        // 튜토리얼에서는 기존 Stage1Manager가 검표를 시작하므로 제외
+        if (stage1Manager == null)
+        {
+            StartInspection();
+        }
+    }
 
     private void ShowCurrentPassenger()
     {
@@ -211,25 +240,21 @@ public class TicketInspectionManager : MonoBehaviour
             (playerApproved ? "탑승 허용" : "탑승 거부")
         );
 
+
         bool isCorrect =
             playerApproved == passenger.shouldApprove;
 
+        // 팀의 공통 정신력 시스템에 검표 결과 전달
+        GameEvents.RaiseTicketChecked(isCorrect);
 
         if (isCorrect)
         {
-            Debug.Log("검표 정답! 정신력 +1");
-            sanityManager.ChangeSanity(1);
-
+            Debug.Log("검표 정답!");
             MoveToNextPassenger();
         }
         else
         {
-            Debug.Log("검표 오답! 정신력 -1");
-            sanityManager.ChangeSanity(-1);
-
-            // 정신력 0이면 이후 게임오버 시스템에서 처리
-            if (sanityManager.currentSanity <= 0)
-                return;
+            Debug.Log("검표 오답!");
 
             if (!hasMadeFirstMistake)
             {
@@ -242,6 +267,7 @@ public class TicketInspectionManager : MonoBehaviour
             }
         }
     }
+
 
     private void StartFirstMistakeDialogue()
     {
@@ -295,7 +321,14 @@ public class TicketInspectionManager : MonoBehaviour
 
         if (stage1Manager != null)
         {
-            stage1Manager.OnTicketInspectionFinished();
+        GameEvents.RaiseTicketingFinished();
+
+            // 튜토리얼 씬에서만 열차 출발 대사 재생
+            if (stage1Manager != null)
+            {
+                stage1Manager.OnTicketInspectionFinished();
+            }
+
         }
         else
         {

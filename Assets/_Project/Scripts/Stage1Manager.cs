@@ -1,5 +1,6 @@
-
 using UnityEngine;
+using GreenPig.Shared;
+using GreenPig.Core;
 
 public class Stage1Manager : MonoBehaviour
 {
@@ -177,9 +178,12 @@ private void StartTrainDepartureDialogue()
     );
 }
 
-private void OnTrainDepartureDialogueFinished()
-{
-    Debug.Log("스테이지 1 튜토리얼 대사 종료!");
-}
 
+    private void OnTrainDepartureDialogueFinished()
+    {
+        Debug.Log("스테이지 1 튜토리얼 대사 종료!");
+
+        // 튜토리얼 종료 후 객실 플레이 씬으로 이동
+        SceneFader.LoadScene("Cabin");
+    }
 }
