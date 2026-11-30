@@ -317,18 +317,14 @@ public class TicketInspectionManager : MonoBehaviour
             "탑승 인원: " + boardedPassengerCount +
             "명 / 탑승 거부 인원: " + rejectedPassengerCount + "명"
         );
-
-
-        if (stage1Manager != null)
-        {
         GameEvents.RaiseTicketingFinished();
+
         // 튜토리얼 씬에서만 열차 출발 대사 재생
         if (stage1Manager != null)
         {
             stage1Manager.OnTicketInspectionFinished();
         }
     }
-}
 
     private void SetButtonsInteractable(bool value)
     {
