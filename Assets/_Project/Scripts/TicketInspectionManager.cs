@@ -322,20 +322,13 @@ public class TicketInspectionManager : MonoBehaviour
         if (stage1Manager != null)
         {
         GameEvents.RaiseTicketingFinished();
-
-            // 튜토리얼 씬에서만 열차 출발 대사 재생
-            if (stage1Manager != null)
-            {
-                stage1Manager.OnTicketInspectionFinished();
-            }
-
-        }
-        else
+        // 튜토리얼 씬에서만 열차 출발 대사 재생
+        if (stage1Manager != null)
         {
-            Debug.LogWarning("Stage1Manager가 연결되지 않았습니다!");
+            stage1Manager.OnTicketInspectionFinished();
         }
     }
-
+}
 
     private void SetButtonsInteractable(bool value)
     {
