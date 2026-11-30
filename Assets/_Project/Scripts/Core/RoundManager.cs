@@ -40,6 +40,12 @@ namespace GreenPig.Core
         [Tooltip("다음 칸으로 이만큼 넘어가야 '지나쳤다'로 판정 (경계에서 실수로 한 발 넘어간 건 봐줌)")]
         [SerializeField] float passMargin = 1.0f;
 
+        [Header("개발용")]
+        [Tooltip("에디터/개발 빌드에서 F3 = 현재 이상현상 위치 표시 켜기/끄기 (테스트용, 정식 빌드에는 안 나옴)")]
+        [SerializeField] bool devHintKey = true;
+        bool showHint;
+        static GUIStyle hintStyle, hintShadowStyle;
+
         /// <summary>이상현상을 다 찾고 뒷문으로 나감 → GameManager가 스테이지 클리어 처리</summary>
         public event Action StageCompleted;
 
@@ -111,6 +117,12 @@ namespace GreenPig.Core
 
         void Update()
         {
+            if (devHintKey && (Application.isEditor || Debug.isDebugBuild) && F3Pressed())
+            {
+                showHint = !showHint;
+                Debug.Log($"[Round] 이상현상 위치 표시 {(showHint ? "ON" : "OFF")} (F3)");
+            }
+
             if (!running || resetting || player == null || train == null) return;
 
             float x = player.transform.position.x;
@@ -213,6 +225,58 @@ namespace GreenPig.Core
                     && point.x < camX + halfWidth - viewInset;
             }
             return playerX > train.CarStartX(target) + seeMargin;
+        }
+
+        // ───────── 개발용: F3 이상현상 위치 표시 ─────────
+
+        static bool F3Pressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            return kb != null && kb.f3Key.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.F3);
+#endif
+        }
+
+        void OnGUI()
+        {
+            if (!showHint || !running) return;
+            EnsureHintStyles();
+
+            string status = AllFound
+                ? "[F3] all anomalies found -> go to the back door"
+                : $"[F3] anomaly: {(active != null ? active.Id : "-")} @ car {target}  |  seen: {(seenTarget ? "YES" : "no")}";
+            // 위쪽은 HUD(정신력 바 · 칸 번호)가 있으니 화면 아래 가운데에 표시
+            DrawHint(new Rect(0, Screen.height - 50, Screen.width, 40), status);
+
+            // 이상현상 바로 위에 화살표 (화면 안에 있을 때만)
+            if (active == null || viewCamera == null || !active.TryGetFocusPoint(out var point)) return;
+            Vector3 screen = viewCamera.WorldToScreenPoint(point + Vector3.up * 1.0f);
+            if (screen.z < 0) return;
+            float guiY = Screen.height - screen.y;
+            DrawHint(new Rect(screen.x - 150, guiY - 40, 300, 40), $"V {active.Id} V");
+        }
+
+        static void EnsureHintStyles()
+        {
+            if (hintStyle != null) return;
+            hintStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 22,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+            };
+            hintStyle.normal.textColor = new Color(1f, 0.2f, 0.2f);
+            hintShadowStyle = new GUIStyle(hintStyle);
+            hintShadowStyle.normal.textColor = Color.black;
+        }
+
+        static void DrawHint(Rect rect, string text)
+        {
+            var shadow = new Rect(rect.x + 2, rect.y + 2, rect.width, rect.height);
+            GUI.Label(shadow, text, hintShadowStyle);
+            GUI.Label(rect, text, hintStyle);
         }
 
         void ResetRun()

@@ -135,16 +135,16 @@ namespace GreenPig.EditorTools
             body.transform.localScale = new Vector3(0.9f, 2.2f, 1f);
             var bsr = body.AddComponent<SpriteRenderer>();
             bsr.sprite = white;
-            bsr.color = new Color(0.18f, 0.22f, 0.2f, 1f);
+            bsr.color = new Color(0.62f, 0.66f, 0.64f, 1f);
             bsr.sortingOrder = -15;
 
             var shadow = new GameObject("Shadow");
             shadow.transform.SetParent(go.transform, false);
             shadow.transform.localPosition = new Vector3(0.25f, 0.03f, 0f);
-            shadow.transform.localScale = new Vector3(1.6f, 0.16f, 1f);
+            shadow.transform.localScale = new Vector3(2.4f, 0.4f, 1f);
             var ssr = shadow.AddComponent<SpriteRenderer>();
             ssr.sprite = white;
-            ssr.color = new Color(0f, 0f, 0f, 0.45f);
+            ssr.color = new Color(0f, 0f, 0f, 0.9f);
             ssr.sortingOrder = -16;
             shadow.AddComponent<CarShadow>();
         }
