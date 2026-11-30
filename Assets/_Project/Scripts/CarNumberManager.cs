@@ -8,12 +8,9 @@ public class CarNumberManager : MonoBehaviour
     [Header("칸 번호 이미지")]
     public Image carNumberImage;
 
-    [Header("칸별 이미지")]
-    public Sprite car0Sprite;
-    public Sprite car5Sprite;
-    public Sprite car6Sprite;
-    public Sprite car7Sprite;
-    public Sprite car8Sprite;
+    [Header("칸별 이미지 (배열 번호 = 칸 번호, 0번 칸부터)")]
+    [Tooltip("스테이지마다 칸 수가 달라서(0번 칸 + 이상현상 수 5~8개) 0~8번까지 넣을 수 있게 배열로 받음")]
+    public Sprite[] carSprites = new Sprite[9];
 
     [Header("현재 객차 번호")]
     public int currentCarNumber = 0;
@@ -29,6 +26,7 @@ public class CarNumberManager : MonoBehaviour
         GameEvents.CarEntered -= OnCarEntered;
     }
 
+    // carIndex = 실제 칸 번호 (0번 칸 = 0, 1번 칸 = 1, ...), lastIndex = 이번 스테이지 마지막 칸 번호
     private void OnCarEntered(int carIndex, int lastIndex)
     {
         SetCarNumber(carIndex);
@@ -36,7 +34,7 @@ public class CarNumberManager : MonoBehaviour
 
     public void SetCarNumber(int carNumber)
     {
-        if (carNumber != 0 && (carNumber < 5 || carNumber > 8))
+        if (carNumber < 0 || carSprites == null || carNumber >= carSprites.Length)
         {
             Debug.LogWarning($"지원하지 않는 객차 번호: {carNumber}");
             return;
@@ -56,13 +54,9 @@ public class CarNumberManager : MonoBehaviour
 
         Sprite selectedSprite = null;
 
-        switch (currentCarNumber)
+        if (carSprites != null && currentCarNumber >= 0 && currentCarNumber < carSprites.Length)
         {
-            case 0: selectedSprite = car0Sprite; break;
-            case 5: selectedSprite = car5Sprite; break;
-            case 6: selectedSprite = car6Sprite; break;
-            case 7: selectedSprite = car7Sprite; break;
-            case 8: selectedSprite = car8Sprite; break;
+            selectedSprite = carSprites[currentCarNumber];
         }
 
         if (selectedSprite != null)

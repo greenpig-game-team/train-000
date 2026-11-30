@@ -23,6 +23,11 @@ namespace GreenPig.Core
         int ticketsChecked, ticketsCorrect, expectedTickets;
         bool depleted;
 
+        // 검표를 다른 씬(Stage1_Tutorial)에서 끝내고 Cabin으로 넘어올 때 정신력을 이어주기 위한 값.
+        // 씬이 바뀌면 SanitySystem이 새로 생기므로 static으로 보관하고, 같은 스테이지일 때만 한 번 사용.
+        static int carriedStage = -1;
+        static int carriedSanity;
+
         void Awake()
         {
             if (config == null)
@@ -46,13 +51,25 @@ namespace GreenPig.Core
             GameEvents.TaskDone -= OnTaskDone;
         }
 
-        /// <summary>스테이지 시작: 정신력 10칸으로 리셋 (근무 성과는 유지)</summary>
-        public void ResetForStage(int ticketCount)
+        /// <summary>
+        /// 스테이지 시작: 정신력 10칸으로 리셋 (근무 성과는 유지).
+        /// continueFromTicketing이면, 같은 스테이지의 검표가 다른 씬에서 끝났을 때 그 정신력을 이어받음
+        /// (기획: 같은 스테이지 안에서는 검표 → 순회로 정신력이 이어짐).
+        /// </summary>
+        public void ResetForStage(int ticketCount, int stageNumber = 0, bool continueFromTicketing = false)
         {
             depleted = false;
             ticketsChecked = ticketsCorrect = 0;
             expectedTickets = ticketCount;
             Current = Max;
+
+            if (continueFromTicketing && carriedStage == stageNumber && carriedSanity > 0)
+            {
+                Current = Mathf.Clamp(carriedSanity, 1, Max);
+                Debug.Log($"[Sanity] 검표 결과 이어받음: {Current} / {Max}");
+            }
+            carriedStage = -1; // 한 번만 사용 (게임오버 후 재시작이나 다음 스테이지는 10칸부터)
+
             GameEvents.RaiseSanityChanged(Current, Max);
         }
 
@@ -88,6 +105,10 @@ namespace GreenPig.Core
         {
             if (expectedTickets > 0 && ticketsChecked >= expectedTickets && ticketsCorrect == ticketsChecked)
                 Performance.Add(config.perfAllTicketsCorrect, "검표 전원 정답");
+
+            // 다음 씬(Cabin)의 순회로 넘겨줄 정신력
+            carriedStage = GameManager.RequestedStage;
+            carriedSanity = Current;
         }
 
         void OnTaskDone(string taskId)
