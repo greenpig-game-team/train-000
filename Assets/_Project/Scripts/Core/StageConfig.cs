@@ -14,6 +14,12 @@ namespace GreenPig.Core
         [Tooltip("이번 스테이지 이상현상 수 = 1번~n번 칸 수")]
         [Min(1)] public int anomalyCount = 5;
 
+        [Header("정상 칸 (이상현상 없는 칸)")]
+        [Tooltip("매 판 1번~n번 칸 중 이상현상이 없는 칸 수를 이 범위에서 랜덤으로 정함. " +
+                 "빠진 만큼 다른 칸에 이상현상이 2개 이상 들어가서 전체 이상현상 수는 anomalyCount 그대로")]
+        [Min(0)] public int normalCarMin = 1;
+        [Min(0)] public int normalCarMax = 3;
+
         [Tooltip("손전등(C) 사용 가능 여부. 3스테이지부터 true")]
         public bool flashlightEnabled = false;
 
