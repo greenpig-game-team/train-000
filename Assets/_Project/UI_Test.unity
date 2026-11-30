@@ -827,6 +827,7 @@ MonoBehaviour:
   holdDuration: 1.5
   doorOpeningText: {fileID: 176206422}
   doorOpeningDuration: 2
+  boardingPromptBox: {fileID: 1172025775}
 --- !u!4 &625123806
 Transform:
   m_ObjectHideFlags: 0
@@ -1133,9 +1134,14 @@ MonoBehaviour:
   speakerName: {fileID: 1717882551}
   dialoguePanel: {fileID: 1859396469}
   portraitImage: {fileID: 908431343}
+  portraitBackground: {fileID: 0}
+  protagonistImage: {fileID: 0}
   choiceButton1: {fileID: 918138407}
   choiceButton2: {fileID: 235733342}
   typingSpeed: 0.05
+  protagonistColor: {r: 0.39215687, g: 0.7058824, b: 1, a: 1}
+  passengerColor: {r: 1, g: 1, b: 1, a: 1}
+  narratorColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!4 &853325952
 Transform:
   m_ObjectHideFlags: 0

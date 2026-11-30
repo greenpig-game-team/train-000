@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class OpeningManager : MonoBehaviour
 {
@@ -24,6 +25,8 @@ public class OpeningManager : MonoBehaviour
 
     public GameObject doorOpeningText;
     public float doorOpeningDuration = 2f;
+
+    public GameObject boardingPromptBox;
 
     
     private void Start()
@@ -113,7 +116,7 @@ private IEnumerator PlayDoorOpening()
     yield return new WaitForSeconds(doorOpeningDuration);
 
     doorOpeningText.SetActive(false);
-    trainDoorImage.SetActive(true);
+    trainDoorImage.SetActive(false);
     boardingText.SetActive(true);
     canBoard = true;
 
@@ -130,11 +133,56 @@ private IEnumerator PlayDoorOpening()
         }
     }
 
+       
     private void BoardTrain()
     {
         canBoard = false;
+
         boardingText.SetActive(false);
+        boardingPromptBox.SetActive(false);
 
         Debug.Log("열차 탑승 성공!");
+
+        // 검은 화면으로 전환한 뒤 스테이지 1 시작
+        StartCoroutine(FadeOutAndLoadStage1());
     }
+
+    private IEnumerator FadeOutAndLoadStage1()
+    {
+        // 검은 화면을 맨 앞으로 표시
+        openingPanel.transform.SetAsLastSibling();
+        openingPanel.SetActive(true);
+
+        // 검은 화면을 투명하게 시작
+        CanvasGroup canvasGroup =
+            openingPanel.GetComponent<CanvasGroup>();
+
+        if (canvasGroup == null)
+        {
+            canvasGroup = openingPanel.AddComponent<CanvasGroup>();
+        }
+
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = true;
+
+        float elapsed = 0f;
+
+        // 검은 화면 페이드 인
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            canvasGroup.alpha =
+                Mathf.Clamp01(elapsed / fadeDuration);
+
+            yield return null;
+        }
+
+        canvasGroup.alpha = 1f;
+
+        // 검은 화면이 완전히 나타난 뒤 씬 전환
+        SceneManager.LoadScene("Stage1_Tutorial");
+    }
+
 }
