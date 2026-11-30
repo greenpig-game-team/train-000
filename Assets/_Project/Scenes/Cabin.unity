@@ -480,7 +480,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GreenPig.World.AdSwapAnomaly
   id: ad_swap
   anomalySprites: []
-  placeholderTint: {r: 1, g: 0.55, b: 0.55, a: 1}
+  placeholderTint: {r: 1, g: 0.15, b: 0.15, a: 1}
 --- !u!4 &767189400
 Transform:
   m_ObjectHideFlags: 0

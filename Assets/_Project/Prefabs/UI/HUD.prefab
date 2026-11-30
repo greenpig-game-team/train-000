@@ -1049,16 +1049,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarNumberManager
   carNumberImage: {fileID: 69861311241120277}
+  carNumberText: {fileID: 6829591810142245639}
   carSprites:
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 659c607016c34e3499c7777abc5712d3, type: 3}
   - {fileID: 21300000, guid: cdffcd8cc7c884a36be722debcdd6f40, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 644b280683294aeebd3ec8b8eed5b741, type: 3}
+  - {fileID: 21300000, guid: 857d416835734ffaa5354f7982ee9ecf, type: 3}
+  - {fileID: 21300000, guid: 9fb0271171fc40c3abd4bc832ac27eb4, type: 3}
+  - {fileID: 21300000, guid: 52761f8e5ad0480fa18038a9278a96f5, type: 3}
+  - {fileID: 21300000, guid: 0f21c0d5d2b941499680ca22d0863e08, type: 3}
+  - {fileID: 21300000, guid: 5be7c1e6f00f43eb9910abc19339d500, type: 3}
+  - {fileID: 21300000, guid: 593c5345691d4c929c19b64ddee524e3, type: 3}
   currentCarNumber: 0
 --- !u!1 &7780854768560354340
 GameObject:

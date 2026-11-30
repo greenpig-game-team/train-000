@@ -22,6 +22,7 @@ namespace GreenPig.EditorTools
         const string CabinScene = "Assets/_Project/Scenes/Cabin.unity";
         const string HudPrefabPath = "Assets/_Project/Prefabs/UI/HUD.prefab";
         const string HudName = "HUD";
+        const string CarNumberSpriteDir = "Assets/_Project/Art/UI";
 
         [MenuItem("Tools/GreenPig/Setup Cabin HUD (정신력 바 · 칸 번호)")]
         public static void Setup()
@@ -58,10 +59,18 @@ namespace GreenPig.EditorTools
             var carNumber = root.AddComponent<CarNumberManager>();
             var numberImage = hub.transform.Find("CarNumberImage");
             carNumber.carNumberImage = numberImage != null ? numberImage.GetComponent<Image>() : null;
+            var numberText = hub.transform.Find("CarNumberText"); // 이미지가 없는 칸은 "N번 칸" 글자로 표시
+            carNumber.carNumberText = numberText != null ? numberText.GetComponent<TMPro.TMP_Text>() : null;
             var srcCarNumber = Object.FindObjectsByType<CarNumberManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .FirstOrDefault(c => c.gameObject.scene == tutorial);
             if (srcCarNumber != null && srcCarNumber.carSprites != null)
                 carNumber.carSprites = (Sprite[])srcCarNumber.carSprites.Clone();
+            // 비어 있는 칸은 Art/UI/train N.png ("N번 칸" 이미지)로 채움
+            if (carNumber.carSprites == null || carNumber.carSprites.Length < 9)
+                System.Array.Resize(ref carNumber.carSprites, 9);
+            for (int i = 0; i < carNumber.carSprites.Length; i++)
+                if (carNumber.carSprites[i] == null)
+                    carNumber.carSprites[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{CarNumberSpriteDir}/train {i}.png");
             carNumber.currentCarNumber = 0;
 
             int segmentCount = sanity.sanitySegments.Length;

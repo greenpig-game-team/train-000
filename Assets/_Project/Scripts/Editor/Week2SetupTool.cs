@@ -87,23 +87,9 @@ namespace GreenPig.EditorTools
             {
                 var white = AssetDatabase.LoadAssetAtPath<Sprite>(WhitePath);
 
-                // 칸 번호 표지판 (8번 출구처럼 배경 속에 표시 — 11/24 회의, 기획 확정 전 placeholder)
+                // 칸 번호는 HUD(오른쪽 위, CarNumberManager)에서 표시하므로 배경 속 숫자 placeholder는 만들지 않음.
+                // 예전에 만든 게 남아 있으면 지움.
                 Remove(root.transform, "CarNumber (placeholder)");
-                var numGo = new GameObject("CarNumber (placeholder)");
-                numGo.transform.SetParent(root.transform, false);
-                numGo.transform.localPosition = new Vector3(0f, 5.2f, 0f);
-                var tmp = numGo.AddComponent<TextMeshPro>();
-                tmp.text = "0";
-                tmp.fontSize = 6f;
-                tmp.alignment = TextAlignmentOptions.Center;
-                tmp.color = new Color(1f, 1f, 1f, 0.85f);
-                tmp.rectTransform.sizeDelta = new Vector2(3f, 1.5f);
-                numGo.GetComponent<MeshRenderer>().sortingOrder = -18;
-
-                var car = root.GetComponent<TrainCar>();
-                var so = new SerializedObject(car);
-                so.FindProperty("numberLabel").objectReferenceValue = tmp;
-                so.ApplyModifiedPropertiesWithoutUndo();
 
                 // 그림자 있는 임시 승객 (아진 파트 승객 프리팹이 나오면 지우고, 승객 그림자에 CarShadow만 붙이면 됨)
                 Remove(root.transform, "PH_Passenger_A");
@@ -135,16 +121,16 @@ namespace GreenPig.EditorTools
             body.transform.localScale = new Vector3(0.9f, 2.2f, 1f);
             var bsr = body.AddComponent<SpriteRenderer>();
             bsr.sprite = white;
-            bsr.color = new Color(0.18f, 0.22f, 0.2f, 1f);
+            bsr.color = new Color(0.62f, 0.66f, 0.64f, 1f);
             bsr.sortingOrder = -15;
 
             var shadow = new GameObject("Shadow");
             shadow.transform.SetParent(go.transform, false);
             shadow.transform.localPosition = new Vector3(0.25f, 0.03f, 0f);
-            shadow.transform.localScale = new Vector3(1.6f, 0.16f, 1f);
+            shadow.transform.localScale = new Vector3(2.4f, 0.4f, 1f);
             var ssr = shadow.AddComponent<SpriteRenderer>();
             ssr.sprite = white;
-            ssr.color = new Color(0f, 0f, 0f, 0.45f);
+            ssr.color = new Color(0f, 0f, 0f, 0.9f);
             ssr.sortingOrder = -16;
             shadow.AddComponent<CarShadow>();
         }
